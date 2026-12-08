@@ -18,6 +18,20 @@ Designed for image generation and editing, video and animation instructions, cam
 
 A real capture of a marked motion path. The recording is not included; animation was not generated in this test.
 
+### Image generation and editing: real examples
+
+The animations below reconstruct the actual pointer marks and display the original AI-generated edits. No audio or private session data is included.
+
+**Scene editing: three characters and a background creature**
+
+![Scene editing demo](demo/street-demo.gif)
+
+**Street editing: remove a lamp, change a window, add a kitten**
+
+![Street editing demo](demo/windows-demo.gif)
+
+**Less prompting. Less computing. More creating.** Clearer visual instructions may reduce unnecessary retries; energy and token savings have not been measured.
+
 ## Start
 Requires Windows, Python 3.10+ with Tkinter, and Pillow. Extract to a writable
 directory. Install dependencies in a virtual environment, then run START.cmd.
