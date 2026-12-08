@@ -5,6 +5,10 @@ Free, open-source Windows desktop prototype for AI image generation, visual edit
 Point at a visual detail and speak or type an instruction. Hold right Ctrl for
 editing; double-tap right Ctrl for Helper, a question about a selected region.
 
+**Pixel-precise instructions. Smarter AI generations.**
+
+Mark a location or movement path in screen-pixel coordinates. The receiving AI interprets those visual instructions; exact output-pixel placement is not guaranteed.
+
 Works like a walkie-talkie for your cursor: hold a key, point, draw and speak. Release the key to finish your visual command.
 
 Designed for image generation and editing, video and animation instructions, camera movement (pan, zoom, rotation), 3D/VFX feedback and everyday AI assistance. These are use cases for visual commands, not built-in generation or camera-control engines.
