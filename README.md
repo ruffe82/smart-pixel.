@@ -1,80 +1,53 @@
-# SMART PIXEL - Push-to-Talk Cursor
-**Don't explain. Just point.** — by ruffe82, developed with ChatGPT.
+# SMART PIXEL
+**Don't explain. Just point.**
 
-Free, open-source Windows desktop prototype for AI image generation, visual editing and everyday interaction with artificial intelligence. Version 0.1.9-preview.
-Point at a visual detail and speak or type an instruction. Hold right Ctrl for
-editing; double-tap right Ctrl for Helper, a question about a selected region.
+![SMART PIXEL — real AI-edited dog demonstration](demo/dog-preview.webp)
 
-**Pixel-precise instructions. Smarter AI generations.**
+A free, open-source Windows visual-command utility by **ruffe82**, developed with ChatGPT. **0.1.27-preview.**
 
-Mark a location or movement path in screen-pixel coordinates. The receiving AI interprets those visual instructions; exact output-pixel placement is not guaranteed.
+Point, draw, speak, press **Send**. The receiving AI interprets the visual instructions. PIXEL is a bridge, not a generative model.
 
-Works like a walkie-talkie for your cursor: hold a key, point, draw and speak. Release the key to finish your visual command.
+## Real example: cat to dog
+In a live test, the user marked three areas and said: "Change text. Delete this. Change dog." ChatGPT changed the checklist to English, removed the wall sign and replaced the cat with a golden retriever. The image above is the actual generated result, reduced for the repository preview.
 
-Designed for image generation and editing, video and animation instructions, camera movement (pan, zoom, rotation), 3D/VFX feedback and everyday AI assistance. These are use cases for visual commands, not built-in generation or camera-control engines.
+## Download and run
+[Download Smart PIXEL 0.1.27-preview for Windows (ZIP)](downloads/smart-pixel-0.1.27-preview-windows.zip)
 
-## The desktop panel
+The Windows ZIP contains **SmartPIXEL.exe**, **ChatSend.exe**, source and tests. The EXE is a launcher, not a standalone installer. Extract the entire archive to a writable directory; do not move the EXE alone.
 
-![SMART PIXEL Windows interface](demo/panel.png)
+Requirements: Windows, Python 3.10+ with Tkinter, Pillow, .NET Framework 4.x UI Automation, and Chrome for automatic sending. Install the dependencies using `python -m pip install -r requirements.txt` in your chosen Python environment. Run SmartPIXEL.exe (Python must be on PATH), or START.cmd.
 
-Compact, frameless panel with ON/OFF, drawing tools and send controls. The current UI is Russian.
+For offline speech, install requirements-voice.txt and provide a compatible local faster-whisper model in models/whisper, or set PIXEL_WHISPER_MODEL. Model weights are not bundled. Set PIXEL_PYTHON to a compatible python.exe if speech uses a separate environment. No automatic model download.
 
-## Real demonstration
-![Frog motion marks](demo/frog-motion-marks.png)
+## Workflow
+1. Open a ChatGPT conversation in Chrome.
+2. Hold right Ctrl, mark the screen and speak; release Ctrl to finish. Double-tap right Ctrl for hands-free capture.
+3. Press Send. The app transcribes locally, identifies the selected conversation, brings Chrome forward and submits a local packet reference.
+4. Start a new capture for the next task. Previous marks are not carried over.
+5. Turn OFF or Exit disables capture. Use left Ctrl+Z to undo the last mark.
 
-A real capture of a marked motion path. The recording is not included; animation was not generated in this test.
+**Important:** automatic handoff sends a reference to a local packet, not the image itself. The AI must have a separately authorized local file/command bridge capable of reading edit_packet.py and the marked context_view.png. Ordinary browser ChatGPT cannot read local paths on its own. This is not an official ChatGPT integration. Without such a bridge, use the gear's Text and Image copy tools and paste the relevant material manually. Review copied images before uploading; they can contain the full captured screen.
 
-### Image generation and editing: real examples
+The current auto-send preview requires one identifiable Chrome conversation with an empty input field. It will not overwrite an existing draft or interrupt a busy chat. A changed or ambiguous target, unavailable UI Automation, or timeout stops the attempt. It never automatically retries an uncertain send.
 
-The animations below reconstruct the actual pointer marks and display the original AI-generated edits. No audio or private session data is included.
-
-**Scene editing: three characters and a background creature**
-
+## Demonstrations
 ![Scene editing demo](demo/street-demo.gif)
-
-**Street editing: remove a lamp, change a window, add a kitten**
 
 ![Street editing demo](demo/windows-demo.gif)
 
-**Less prompting. Less computing. More creating.** Clearer visual instructions may reduce unnecessary retries; energy and token savings have not been measured.
+Earlier motion-path demonstration (drawing only, not a generated animation):
+![Frog motion marks](demo/frog-motion-marks.png)
 
-## Start
-Requires Windows, Python 3.10+ with Tkinter, and Pillow. Extract to a writable
-directory. Install dependencies in a virtual environment, then run START.cmd.
-The UI is currently Russian. Voice is optional: install requirements-voice.txt
-and provide a compatible local faster-whisper model in models/whisper or set
-PIXEL_WHISPER_MODEL to its directory. Model weights are not included.
-Dependencies and model acquisition are separate, explicit user actions.
+## Verified on the development PC
+- Russian and English voice instructions, multiple marks and unified intent.
+- Image edits, word translation and questions about external applications.
+- Explicit Send, automatic Chrome focus and submission from another application.
+- Local mocked checks for duplicate prevention, busy chat, timeout and OFF cancellation.
+- Four public smoke tests pass.
 
-## Workflow
-- Hold right Ctrl, mark the screen, speak, then release; use the pencil for text.
-- Double-tap right Ctrl, circle one area, ask a question, click Спросить.
-- The gear contains settings and additional tools; OFF disables the hotkey.
-- Eraser removes a command; Ctrl+Z restores it. Review remaining voice commands
-  after erasing, because temporal speech attribution is approximate.
-- Отправить prepares a text prompt in the clipboard. Paste it into your AI
-  chat, then use ⚙ → Кадр to copy the image and paste it into that chat.
-  This is manual handoff, NOT automatic AI integration. The image is annotated
-  in edit mode, and cropped in Helper mode. Original and separate overlay are
-  also saved locally if needed.
+See TESTS.md for scope. Clean-machine installation, other browsers, standalone bundling and nonempty-draft support are not verified. No benchmarked token or time savings claimed.
 
-## Privacy and limitations
-No built-in network requests, telemetry, or cloud transport. Capture happens
-only after a user gesture; a full primary-monitor frame is held in memory.
-Edit sessions save that frame; Helper saves only the selected bounding rectangle
-plus a small margin. Sessions and optional raw voice stay in the local sessions
-and temp folders. Clipboard contents can be read by other local applications.
-Do not capture sensitive data or paste it into a third-party AI without consent.
-Original audio is retained locally even after erasing a command; it is not part
-of the exported prompt. No automatic deletion or encryption is implemented.
-This is an experimental desktop utility, not an official ChatGPT plugin.
-Automatic sending, inline AI answers, multi-monitor support, cross-platform
-support and accurate real-world ruler calibration remain future work.
-Right Ctrl is reserved while ON. Elevated or protected windows may not work.
-No claim of benchmarked generation savings.
+## Privacy
+No built-in API calls, telemetry or automatic upload of screenshots/audio. Explicit Send submits a text reference using the existing Chrome conversation. The connected AI may separately access only the authorized effective packet and marked context. A full primary-monitor capture and audio are stored locally; the active session is retired on a new capture or OFF/Exit. Do not capture sensitive material. Keep the assistant's local permissions restricted.
 
-## Contributing
-Issues and pull requests are welcome. Prefer small, tested changes, especially
-privacy, speech alignment, portable integrations and accessibility.
-Never attach personal screenshots, audio, tokens or private session files.
-MIT license; third-party dependencies retain their own licenses.
+MIT license. Third-party dependencies have their own licenses. Contributions are welcome; use synthetic reproductions rather than private screen captures or audio.

@@ -44,8 +44,9 @@ def read_packet(folder):
         commands.append({**c,"text":text,"text_source":source})
     return {"schema":"smart-pixel.edit.v1","session_id":m["id"],"context_sha256":digest(ctx),
             "source_sha256":m["files"]["original.png"],"size":m["size"],"coordinate_system":"image_pixels",
-            "intent":"help" if m.get("mode")=="helper" else "edit","screen_origin":m.get("screen_origin",[0,0]),
+            "intent":{"helper":"help","auto":"auto"}.get(m.get("mode"),"edit"),"screen_origin":m.get("screen_origin",[0,0]),
             "original":"original.png","annotated":"sketch.png","overlay":"overlay.png",
+            "visual_context":m.get("visual_context"),
             "note":note,"speech":speech,"commands":commands,"pointer":[] if deleted else m.get("pointer",[]),
             "erased_count":len(m.get("erased_timing",[])),"speech_requires_review":deleted and bool(m.get("audio")) and not confirmed,
             "policy":"manual notes override approximate speech; never read raw audio or unfiltered transcription for erased sessions; preserve unrequested areas; do not render marker strokes",

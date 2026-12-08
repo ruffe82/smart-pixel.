@@ -2,7 +2,7 @@
 import json, hashlib, os, uuid, wave, time
 from pathlib import Path
 from datetime import datetime, timezone
-from pixel_core import Drawing, ROOT
+from pixel_core import Drawing, ROOT, Stroke
 from command_marks import numbered_images
 
 class CommandSession:
@@ -77,6 +77,37 @@ class CommandSession:
         if self.audio_start is not None: raise RuntimeError("Audio already started")
         self.audio_start=self.ms()
         self.events.append({"type":"audio_start","t_ms":self.audio_start})
+    def helper_selection(self):
+        """Keep all numbered selections and hide unselected pixels between them."""
+        from helper_gesture import region_box
+        from PIL import Image
+        from copy import deepcopy
+        self.end()
+        if self.mode!="helper" or not self.spans:
+            raise ValueError("No selected areas")
+        size=self.drawing.original.size
+        boxes=[]
+        for index,span in enumerate(self.spans,1):
+            try:boxes.append(region_box(span["points"],size))
+            except ValueError as error:
+                raise ValueError(f"Area {index}: {error}. Undo or redraw this mark; nothing sent.") from error
+        left=min(b[0] for b in boxes);top=min(b[1] for b in boxes)
+        right=max(b[2] for b in boxes);bottom=max(b[3] for b in boxes)
+        masked=Image.new("RGB",(right-left,bottom-top),"#101018")
+        for b in boxes:
+            masked.paste(self.drawing.original.crop(b),(b[0]-left,b[1]-top))
+        target=CommandSession(masked,origin=(self.origin[0]+left,self.origin[1]+top),clock=self.clock)
+        target.start=self.start
+        target.mode="helper";target.audio_start=self.audio_start
+        target.sequence=self.sequence
+        target.spans=deepcopy(self.spans)
+        for span in target.spans:
+            span["points"]=[[x-left,y-top,t] for x,y,t in span["points"]]
+        target.drawing.strokes=[Stroke(tuple((x-left,y-top) for x,y in stroke.points),stroke.color,stroke.width) for stroke in self.drawing.strokes]
+        # Erased geometry is never exported; timing is retained for speech review.
+        target.erased=[({k:s[k] for k in ("uid","sequence","start_ms","end_ms")},None) for s,_ in self.erased]
+        target.pointer=[]
+        return target
     def save(self,note="",audio=None,destination=None):
         self.end()
         base=Path(destination or ROOT/"sessions").resolve()
@@ -88,6 +119,26 @@ class CommandSession:
         files={}
         for name,im in zip(("original.png","overlay.png","sketch.png"),numbered_images(self.drawing,self.spans)):
             im.save(stage/name,"PNG")
+        visual_context=None
+        if self.mode=="auto":
+            # Full screenshot stays local; expose only a bounded context view of marks.
+            from PIL import Image
+            groups=[span["points"] for span in self.spans if span["points"]]
+            if not groups and not self.erased and self.pointer:groups=[[self.pointer[-1]]]
+            if groups:
+                w,h=self.drawing.original.size
+                pad=48
+                boxes=[(max(0,min(p[0] for p in pts)-pad),
+                        max(0,min(p[1] for p in pts)-pad),
+                        min(w,max(p[0] for p in pts)+pad+1),
+                        min(h,max(p[1] for p in pts)+pad+1)) for pts in groups]
+                left=min(b[0] for b in boxes);top=min(b[1] for b in boxes)
+                right=max(b[2] for b in boxes);bottom=max(b[3] for b in boxes)
+                view=Image.new("RGB",(right-left,bottom-top),"#101018")
+                for box in boxes:view.paste(self.drawing.original.crop(box),(box[0]-left,box[1]-top))
+                view.save(stage/"context_view.png","PNG")
+                visual_context={"file":"context_view.png","origin":[left,top],"size":[right-left,bottom-top],
+                                "scope":"marked_rectangles_masked","padding_px":pad}
         (stage/"prompt.txt").write_text(str(note)[:4000],encoding="utf-8")
         audio_meta=None
         if audio is not None:
@@ -107,6 +158,7 @@ class CommandSession:
               "commands":[dict(s,index=i+1) for i,s in enumerate(self.spans)],
               "erased_timing":[{"uid":s["uid"],"sequence":s["sequence"],"start_ms":s["start_ms"],"end_ms":s["end_ms"]} for s,_ in self.erased],
               "events":self.events,"mode":self.mode,"pointer":[] if self.erased else self.pointer,"audio":audio_meta,"files":files,"status":"ready","delivery":"local_only"}
+        if visual_context is not None:data["visual_context"]=visual_context
         (stage/"context.json").write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
         folder=base/sid
         os.replace(stage,folder)
@@ -118,6 +170,14 @@ def verify(folder):
     data=json.loads((folder/"context.json").read_text(encoding="utf-8"))
     required={"original.png","overlay.png","sketch.png","prompt.txt"}
     if data.get("audio"): required.add("voice.wav")
+    if data.get("visual_context") is not None:
+        v=data["visual_context"]
+        if data.get("mode")!="auto" or v.get("file")!="context_view.png":return False
+        try:
+            x,y=v["origin"];w,h=v["size"];sw,sh=data["size"]
+            if not all(type(z) is int for z in (x,y,w,h,sw,sh)) or not (0<=x<sw and 0<=y<sh and 0<w<=sw-x and 0<h<=sh-y):return False
+        except (KeyError,TypeError,ValueError):return False
+        required.add("context_view.png")
     return (data.get("schema")=="smart-pixel.v2" and data.get("id")==folder.name
             and data.get("status")=="ready" and set(data["files"])==required
             and all((folder/n).resolve().is_relative_to(folder) and

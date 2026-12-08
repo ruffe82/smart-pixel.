@@ -11,7 +11,7 @@ if not src.resolve().is_relative_to(folder) or hashlib.sha256(src.read_bytes()).
 os.environ.update(HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1",HF_HUB_DISABLE_TELEMETRY="1",HF_HOME=str(ROOT/"temp"/"hf"),TEMP=str(ROOT/"temp"),TMP=str(ROOT/"temp"))
 from faster_whisper import WhisperModel
 model=WhisperModel(os.environ.get("PIXEL_WHISPER_MODEL",str(ROOT/"models"/"whisper")),device="cpu",compute_type="int8",local_files_only=True,cpu_threads=4)
-segments,_=model.transcribe(str(src),language="ru",beam_size=1,word_timestamps=True,vad_filter=False)
+segments,_=model.transcribe(str(src),language=None,beam_size=1,word_timestamps=True,vad_filter=False)
 offset=meta["audio"]["start_ms"]
 lines=[]; words=[]
 for segment in segments:

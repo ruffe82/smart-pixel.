@@ -42,7 +42,13 @@ class PTT:
         if not self.handle:raise OSError("Right Ctrl hook failed")
     def close(self):
         self.enabled=False
-        if self.handle:u.UnhookWindowsHookEx(self.handle);self.handle=None
+        if self.handle:
+            if not u.UnhookWindowsHookEx(self.handle):
+                raise OSError("Could not release keyboard hook")
+            self.handle=None
+        self.held=False
+        self.passing=False
+        self.events.clear()
 
 def arrow_image():
     im=Image.new("RGBA",(32,32));d=ImageDraw.Draw(im)
