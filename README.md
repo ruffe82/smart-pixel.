@@ -13,6 +13,12 @@ Works like a walkie-talkie for your cursor: hold a key, point, draw and speak. R
 
 Designed for image generation and editing, video and animation instructions, camera movement (pan, zoom, rotation), 3D/VFX feedback and everyday AI assistance. These are use cases for visual commands, not built-in generation or camera-control engines.
 
+## The desktop panel
+
+![SMART PIXEL Windows interface](demo/panel.png)
+
+Compact, frameless panel with ON/OFF, drawing tools and send controls. The current UI is Russian.
+
 ## Real demonstration
 ![Frog motion marks](demo/frog-motion-marks.png)
 
